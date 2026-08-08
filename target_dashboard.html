@@ -1,0 +1,1522 @@
+<title>BRM Member Scorecard</title>
+<style>
+:root{
+  --bg:#eef1ee; --surface:#ffffff; --surface-2:#f6f8f6; --ink:#152019; --muted:#5e6c64;
+  --line:#dbe2dc; --grid:#e6ebe6; --accent:#0f6e57; --accent-soft:#0f6e5714;
+  --env:#2f8f5b; --soc:#b5852a; --gov:#3d6ea5;
+  --good:#2f8f6a; --warn:#c8912f; --crit:#bd4b3b; --bench:#93a39c;
+  --shadow:0 1px 2px rgba(20,40,30,.05),0 4px 16px rgba(20,40,30,.05);
+  --r:14px; --mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0e1512; --surface:#151f1b; --surface-2:#101815; --ink:#e7efe9; --muted:#94a49b;
+    --line:#243029; --grid:#202b25; --accent:#3fb48f; --accent-soft:#3fb48f1f;
+    --env:#43b074; --soc:#d3a444; --gov:#6f9fd6; --bench:#6f7d76;
+    --good:#43b074; --warn:#d3a444; --crit:#d9705f;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.28);
+  }
+}
+:root[data-theme="light"]{
+  --bg:#eef1ee; --surface:#ffffff; --surface-2:#f6f8f6; --ink:#152019; --muted:#5e6c64;
+  --line:#dbe2dc; --grid:#e6ebe6; --accent:#0f6e57; --accent-soft:#0f6e5714;
+  --env:#2f8f5b; --soc:#b5852a; --gov:#3d6ea5; --bench:#93a39c;
+  --good:#2f8f6a; --warn:#c8912f; --crit:#bd4b3b;
+  --shadow:0 1px 2px rgba(20,40,30,.05),0 4px 16px rgba(20,40,30,.05);
+}
+:root[data-theme="dark"]{
+  --bg:#0e1512; --surface:#151f1b; --surface-2:#101815; --ink:#e7efe9; --muted:#94a49b;
+  --line:#243029; --grid:#202b25; --accent:#3fb48f; --accent-soft:#3fb48f1f;
+  --env:#43b074; --soc:#d3a444; --gov:#6f9fd6; --bench:#6f7d76;
+  --good:#43b074; --warn:#d3a444; --crit:#d9705f;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 64px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* header band */
+.band{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.band-inner{max-width:1180px;margin:0 auto;padding:14px 20px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;gap:2px;margin-right:auto}
+.brand .t{font-weight:650;font-size:17px;letter-spacing:-.01em}
+.brand .s{font-size:12.5px;color:var(--muted)}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select,.seg{font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--surface);
+  border:1px solid var(--line);border-radius:9px;height:36px}
+select{padding:0 32px 0 12px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%237a887f' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;cursor:pointer}
+.seg{display:inline-flex;padding:3px;gap:2px}
+.seg button{font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;border:0;background:transparent;
+  color:var(--muted);padding:0 11px;height:28px;border-radius:6px;cursor:pointer;text-transform:uppercase}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+:root[data-theme="dark"] .seg button[aria-pressed="true"]{color:#08120e}
+.ctl-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;margin:22px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:15px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi .lab{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.kpi .val{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:32px;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin-top:6px}
+.kpi .val small{font-size:15px;color:var(--muted);font-weight:500}
+.kpi .sub{font-size:12px;color:var(--muted);margin-top:5px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.kpi .rail{position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.kpi.env .rail{background:var(--env)} .kpi.soc .rail{background:var(--soc)} .kpi.gov .rail{background:var(--gov)}
+.delta{font-family:var(--mono);font-size:12px;font-weight:600;padding:1px 6px;border-radius:5px}
+.delta.up{color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent)}
+.delta.down{color:var(--crit);background:color-mix(in srgb,var(--crit) 12%,transparent)}
+.delta.flat{color:var(--muted);background:color-mix(in srgb,var(--muted) 12%,transparent)}
+
+/* panels */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+.panel h2{margin:0;font-size:15px;font-weight:650;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.panel .desc{color:var(--muted);font-size:12.5px;margin:3px 0 16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:840px){.row2{grid-template-columns:1fr}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+.lg{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none;font-family:var(--mono)}
+.lg .sw{width:13px;height:3px;border-radius:2px}.lg .sw.dot{width:11px;height:11px;border-radius:50%}
+.lg[aria-pressed="false"]{opacity:.35}
+
+/* mini pillar cards */
+.mini3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:720px){.mini3{grid-template-columns:1fr}}
+.mcard{border:1px solid var(--line);border-radius:11px;padding:13px 14px;background:var(--surface-2)}
+.mcard .h{display:flex;justify-content:space-between;align-items:baseline}
+.mcard .nm{font-weight:600;font-size:13.5px}
+.mcard .cur{font-family:var(--mono);font-size:22px;font-weight:600}
+.mcard .bm{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:2px}
+
+/* criticality */
+.crit4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:840px){.crit4{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.crit4{grid-template-columns:1fr}}
+.ccard{border:1px solid var(--line);border-radius:11px;padding:14px;background:var(--surface-2)}
+.ccard .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.ccard .lvl{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.ccard .open{font-family:var(--mono);font-size:26px;font-weight:600;line-height:1}
+.ccard .open small{font-size:13px;color:var(--muted);font-weight:500}
+.stack{height:12px;border-radius:6px;overflow:hidden;display:flex;background:var(--grid);margin:8px 0 6px}
+.stack .s-solved{background:var(--good)} .stack .s-open{background:var(--crit)}
+.ccard .foot{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.peer{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:7px;display:flex;align-items:center;gap:6px}
+.peer b{color:var(--ink);font-weight:600}
+
+/* roadmap table */
+.rm-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.summary{display:flex;gap:20px;flex-wrap:wrap;margin:2px 0 16px}
+.summary .b{font-family:var(--mono)}
+.summary .b .n{font-size:20px;font-weight:600;color:var(--accent)}
+.summary .b .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+table{width:100%;border-collapse:collapse;font-size:13px}
+.tbl-scroll{overflow-x:auto}
+th{text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);font-weight:600;padding:0 10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--grid);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.qid{font-family:var(--mono);font-weight:600;font-size:12.5px}
+.qtxt{color:var(--muted);font-size:12px;max-width:360px}
+.chip{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.03em;padding:2px 7px;border-radius:20px;white-space:nowrap;text-transform:uppercase}
+.chip.critical{background:color-mix(in srgb,var(--crit) 15%,transparent);color:var(--crit)}
+.chip.l1{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.chip.l2{background:color-mix(in srgb,var(--gov) 16%,transparent);color:var(--gov)}
+.chip.l3{background:color-mix(in srgb,var(--muted) 15%,transparent);color:var(--muted)}
+.pill-tag{font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:6px;text-transform:capitalize}
+.lev{position:relative;height:16px;background:var(--grid);border-radius:4px;min-width:70px}
+.lev>span{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:4px}
+.note{font-size:11.5px;color:var(--muted);margin-top:14px;line-height:1.55}
+.gap-tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--crit);border:1px solid color-mix(in srgb,var(--crit) 40%,transparent);border-radius:4px;padding:0 4px;margin-left:6px}
+svg{display:block;width:100%;height:auto}
+.axis{fill:var(--muted);font-family:var(--mono);font-size:11px}
+.val-label{fill:var(--ink);font-family:var(--mono);font-size:11px;font-weight:600}
+text{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:no-preference){
+  .growbar{transition:width .5s cubic-bezier(.4,0,.2,1)}
+}
+</style>
+
+<div class="band">
+  <div class="band-inner">
+    <div class="brand">
+      <span class="eyebrow">Cascale · BRM Member Scorecard</span>
+      <span class="t" id="co-name">Target Corporation</span>
+      <span class="s" id="co-meta"></span>
+    </div>
+    <div class="controls">
+      <label class="ctl-label" for="member">Member</label>
+      <select id="member" aria-label="Select member">
+        <option value="target" selected>Target Corporation</option>
+        <option value="" disabled>— other members load in Metabase —</option>
+      </select>
+      <span class="ctl-label">Benchmark</span>
+      <div class="seg" id="bench-seg" role="group" aria-label="Benchmark set">
+        <button data-b="cohort66" aria-pressed="true">4-yr cohort</button>
+        <button data-b="fullset" aria-pressed="false">Full set</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="kpis" id="kpis"></div>
+
+  <section class="panel">
+    <h2>Score trajectory <span class="eyebrow" style="font-weight:400">2022 – 2025</span></h2>
+    <p class="desc">Weighted global score and the three pillars across four assessment cadences. Dashed line = benchmark (global).</p>
+    <div id="traj"></div>
+    <div class="legend" id="traj-legend"></div>
+  </section>
+
+  <div class="row2">
+    <section class="panel">
+      <h2>Pillars</h2>
+      <p class="desc">Company by cadence · tick marks benchmark (latest).</p>
+      <div class="mini3" id="pillars"></div>
+    </section>
+    <section class="panel">
+      <h2>Due-diligence steps <span class="eyebrow" style="font-weight:400">2025</span></h2>
+      <p class="desc">Where effort sits across the maturity ladder. Diamond = benchmark.</p>
+      <div id="dds"></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Impact areas <span class="eyebrow" style="font-weight:400">2025 vs benchmark</span></h2>
+    <p class="desc">Bars = company (2025), coloured by pillar. Diamond = benchmark. Arrow = change since 2022.</p>
+    <div id="impact"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Criticality status <span class="eyebrow" style="font-weight:400">2025 · open = &lt;50% of points</span></h2>
+    <p class="desc">Questions solved (≥50% of available points) vs open, by criticality level. Peer = average open per company.</p>
+    <div class="crit4" id="crit"></div>
+  </section>
+
+  <section class="panel">
+    <div class="rm-head">
+      <div>
+        <h2>Roadmap — highest-leverage opportunities</h2>
+        <p class="desc">Open &amp; partial questions ranked by global-score points recoverable. Toggle the improvement target.</p>
+      </div>
+      <div class="seg" id="target-seg" role="group" aria-label="Improvement target">
+        <button data-t="full" aria-pressed="true">To 100%</button>
+        <button data-t="half" aria-pressed="false">To 50%</button>
+      </div>
+    </div>
+    <div class="summary" id="rm-summary"></div>
+    <div class="tbl-scroll"><table id="rm-table"><thead></thead><tbody></tbody></table></div>
+    <p class="note" id="rm-note"></p>
+  </section>
+
+  <p class="note" style="text-align:center">
+    Mock-up for translation to Metabase (ad-hoc analysis by member). Scores use the validated Worldly weighting
+    (w<sub>q</sub> = impactArea × DDS ÷ n-questions); population benchmarks are the mean of company scores.
+    “Open” = a question earns &lt;50% of its available points.
+  </p>
+</div>
+
+<script>
+const DATA = {
+ "company": {
+  "name": "Target Corporation",
+  "account_id": "5a3006e4bc25760e772b7fa6",
+  "member": true,
+  "path": "Brand & Retailer",
+  "cadences": [
+   "brm2022",
+   "brm2023",
+   "brm2024",
+   "brm2025"
+  ],
+  "status": "ASC \u2014 self-assessed, not verified (all four years)"
+ },
+ "method": "Worldly-weighted scores; OPEN = question earns <50% of its points.",
+ "cadence_labels": {
+  "brm2022": "2022",
+  "brm2023": "2023",
+  "brm2024": "2024",
+  "brm2025": "2025"
+ },
+ "rank": {
+  "brm2022": {
+   "score": 61.4,
+   "n_companies": 222,
+   "rank": 49,
+   "percentile": 77.9
+  },
+  "brm2023": {
+   "score": 60.6,
+   "n_companies": 185,
+   "rank": 43,
+   "percentile": 76.8
+  },
+  "brm2024": {
+   "score": 63.8,
+   "n_companies": 150,
+   "rank": 23,
+   "percentile": 84.7
+  },
+  "brm2025": {
+   "score": 73.4,
+   "n_companies": 79,
+   "rank": 2,
+   "percentile": 97.5
+  }
+ },
+ "scores": {
+  "global": {
+   "company": {
+    "brm2022": 61.4,
+    "brm2023": 60.6,
+    "brm2024": 63.8,
+    "brm2025": 73.4
+   },
+   "cohort66": {
+    "brm2022": 44.9,
+    "brm2023": 46.9,
+    "brm2024": 47.3,
+    "brm2025": 49.2
+   },
+   "fullset": {
+    "brm2022": 43.5,
+    "brm2023": 46.1,
+    "brm2024": 46.3,
+    "brm2025": 48.8
+   }
+  },
+  "pillars": {
+   "environment": {
+    "company": {
+     "brm2022": 55.6,
+     "brm2023": 57.4,
+     "brm2024": 59.6,
+     "brm2025": 71.5
+    },
+    "cohort66": {
+     "brm2022": 38.4,
+     "brm2023": 41.5,
+     "brm2024": 42.5,
+     "brm2025": 44.9
+    },
+    "fullset": {
+     "brm2022": 36.8,
+     "brm2023": 39.6,
+     "brm2024": 40.6,
+     "brm2025": 44.1
+    }
+   },
+   "social": {
+    "company": {
+     "brm2022": 60.4,
+     "brm2023": 61.1,
+     "brm2024": 65.4,
+     "brm2025": 71.8
+    },
+    "cohort66": {
+     "brm2022": 50.1,
+     "brm2023": 49.5,
+     "brm2024": 49.7,
+     "brm2025": 50.5
+    },
+    "fullset": {
+     "brm2022": 48.3,
+     "brm2023": 50.1,
+     "brm2024": 49.7,
+     "brm2025": 50.7
+    }
+   },
+   "governance": {
+    "company": {
+     "brm2022": 82.6,
+     "brm2023": 70.0,
+     "brm2024": 74.0,
+     "brm2025": 83.4
+    },
+    "cohort66": {
+     "brm2022": 54.1,
+     "brm2023": 58.9,
+     "brm2024": 57.8,
+     "brm2025": 60.0
+    },
+    "fullset": {
+     "brm2022": 54.1,
+     "brm2023": 58.1,
+     "brm2024": 57.0,
+     "brm2025": 60.1
+    }
+   }
+  },
+  "impact_areas": {
+   "generalEnvironment": {
+    "pillar": "environment",
+    "company": {
+     "brm2022": 100.0,
+     "brm2023": 100.0,
+     "brm2024": 100.0,
+     "brm2025": 100.0
+    },
+    "cohort66": {
+     "brm2022": 69.8,
+     "brm2023": 70.4,
+     "brm2024": 72.8,
+     "brm2025": 77.8
+    },
+    "fullset": {
+     "brm2022": 63.8,
+     "brm2023": 68.5,
+     "brm2024": 68.8,
+     "brm2025": 76.4
+    }
+   },
+   "biodiversity": {
+    "pillar": "environment",
+    "company": {
+     "brm2022": 37.5,
+     "brm2023": 56.7,
+     "brm2024": 56.7,
+     "brm2025": 72.5
+    },
+    "cohort66": {
+     "brm2022": 29.9,
+     "brm2023": 30.0,
+     "brm2024": 30.5,
+     "brm2025": 31.4
+    },
+    "fullset": {
+     "brm2022": 28.1,
+     "brm2023": 29.0,
+     "brm2024": 29.0,
+     "brm2025": 31.1
+    }
+   },
+   "climate": {
+    "pillar": "environment",
+    "company": {
+     "brm2022": 53.2,
+     "brm2023": 48.7,
+     "brm2024": 50.0,
+     "brm2025": 59.6
+    },
+    "cohort66": {
+     "brm2022": 36.6,
+     "brm2023": 42.5,
+     "brm2024": 44.0,
+     "brm2025": 46.7
+    },
+    "fullset": {
+     "brm2022": 33.9,
+     "brm2023": 39.1,
+     "brm2024": 41.4,
+     "brm2025": 45.5
+    }
+   },
+   "water": {
+    "pillar": "environment",
+    "company": {
+     "brm2022": 40.9,
+     "brm2023": 19.7,
+     "brm2024": 22.0,
+     "brm2025": 59.7
+    },
+    "cohort66": {
+     "brm2022": 20.6,
+     "brm2023": 23.4,
+     "brm2024": 23.8,
+     "brm2025": 25.4
+    },
+    "fullset": {
+     "brm2022": 19.1,
+     "brm2023": 20.7,
+     "brm2024": 20.1,
+     "brm2025": 24.4
+    }
+   },
+   "chemicals": {
+    "pillar": "environment",
+    "company": {
+     "brm2022": 79.2,
+     "brm2023": 80.7,
+     "brm2024": 87.5,
+     "brm2025": 95.0
+    },
+    "cohort66": {
+     "brm2022": 59.2,
+     "brm2023": 59.6,
+     "brm2024": 61.9,
+     "brm2025": 66.3
+    },
+    "fullset": {
+     "brm2022": 56.5,
+     "brm2023": 58.8,
+     "brm2024": 61.1,
+     "brm2025": 64.9
+    }
+   },
+   "waste": {
+    "pillar": "environment",
+    "company": {
+     "brm2022": 51.0,
+     "brm2023": 66.3,
+     "brm2024": 68.0,
+     "brm2025": 70.2
+    },
+    "cohort66": {
+     "brm2022": 36.3,
+     "brm2023": 40.0,
+     "brm2024": 39.6,
+     "brm2025": 41.5
+    },
+    "fullset": {
+     "brm2022": 36.8,
+     "brm2023": 38.7,
+     "brm2024": 38.8,
+     "brm2025": 41.1
+    }
+   },
+   "generalSocial": {
+    "pillar": "social",
+    "company": {
+     "brm2022": 89.3,
+     "brm2023": 72.6,
+     "brm2024": 74.6,
+     "brm2025": 85.9
+    },
+    "cohort66": {
+     "brm2022": 68.8,
+     "brm2023": 66.0,
+     "brm2024": 66.2,
+     "brm2025": 67.8
+    },
+    "fullset": {
+     "brm2022": 64.1,
+     "brm2023": 66.2,
+     "brm2024": 66.7,
+     "brm2025": 68.3
+    }
+   },
+   "workers": {
+    "pillar": "social",
+    "company": {
+     "brm2022": 49.9,
+     "brm2023": 46.3,
+     "brm2024": 60.2,
+     "brm2025": 70.7
+    },
+    "cohort66": {
+     "brm2022": 50.7,
+     "brm2023": 49.8,
+     "brm2024": 50.8,
+     "brm2025": 53.2
+    },
+    "fullset": {
+     "brm2022": 46.7,
+     "brm2023": 49.1,
+     "brm2024": 48.9,
+     "brm2025": 51.8
+    }
+   },
+   "employees": {
+    "pillar": "social",
+    "company": {
+     "brm2022": 88.4,
+     "brm2023": 88.4,
+     "brm2024": 88.4,
+     "brm2025": 84.3
+    },
+    "cohort66": {
+     "brm2022": 51.6,
+     "brm2023": 51.8,
+     "brm2024": 50.9,
+     "brm2025": 50.5
+    },
+    "fullset": {
+     "brm2022": 50.1,
+     "brm2023": 52.2,
+     "brm2024": 50.9,
+     "brm2025": 50.9
+    }
+   },
+   "consumers": {
+    "pillar": "social",
+    "company": {
+     "brm2022": 42.5,
+     "brm2023": 49.5,
+     "brm2024": 49.5,
+     "brm2025": 70.9
+    },
+    "cohort66": {
+     "brm2022": 45.2,
+     "brm2023": 46.0,
+     "brm2024": 48.1,
+     "brm2025": 48.2
+    },
+    "fullset": {
+     "brm2022": 48.4,
+     "brm2023": 49.2,
+     "brm2024": 49.9,
+     "brm2025": 49.7
+    }
+   },
+   "communities": {
+    "pillar": "social",
+    "company": {
+     "brm2022": 48.8,
+     "brm2023": 63.1,
+     "brm2024": 55.0,
+     "brm2025": 49.7
+    },
+    "cohort66": {
+     "brm2022": 41.3,
+     "brm2023": 39.6,
+     "brm2024": 38.1,
+     "brm2025": 37.2
+    },
+    "fullset": {
+     "brm2022": 41.3,
+     "brm2023": 42.2,
+     "brm2024": 41.2,
+     "brm2025": 39.7
+    }
+   },
+   "generalGovernance": {
+    "pillar": "governance",
+    "company": {
+     "brm2022": 87.5,
+     "brm2023": 93.8,
+     "brm2024": 93.8,
+     "brm2025": 96.9
+    },
+    "cohort66": {
+     "brm2022": 71.7,
+     "brm2023": 79.2,
+     "brm2024": 81.4,
+     "brm2025": 83.7
+    },
+    "fullset": {
+     "brm2022": 72.5,
+     "brm2023": 76.8,
+     "brm2024": 76.7,
+     "brm2025": 82.9
+    }
+   },
+   "structureAndManagement": {
+    "pillar": "governance",
+    "company": {
+     "brm2022": 87.5,
+     "brm2023": 78.1,
+     "brm2024": 84.4,
+     "brm2025": 90.6
+    },
+    "cohort66": {
+     "brm2022": 41.7,
+     "brm2023": 45.3,
+     "brm2024": 42.7,
+     "brm2025": 44.0
+    },
+    "fullset": {
+     "brm2022": 43.8,
+     "brm2023": 47.7,
+     "brm2024": 43.6,
+     "brm2025": 45.5
+    }
+   },
+   "ethicsAndBehavior": {
+    "pillar": "governance",
+    "company": {
+     "brm2022": 75.4,
+     "brm2023": 50.8,
+     "brm2024": 54.6,
+     "brm2025": 70.0
+    },
+    "cohort66": {
+     "brm2022": 57.7,
+     "brm2023": 62.3,
+     "brm2024": 61.3,
+     "brm2025": 64.2
+    },
+    "fullset": {
+     "brm2022": 55.3,
+     "brm2023": 59.2,
+     "brm2024": 60.4,
+     "brm2025": 63.3
+    }
+   }
+  },
+  "dds": {
+   "riskAssessment": {
+    "company": {
+     "brm2022": 94.6,
+     "brm2023": 91.0,
+     "brm2024": 91.0,
+     "brm2025": 94.6
+    },
+    "cohort66": {
+     "brm2022": 67.6,
+     "brm2023": 71.9,
+     "brm2024": 74.1,
+     "brm2025": 77.5
+    },
+    "fullset": {
+     "brm2022": 65.0,
+     "brm2023": 69.9,
+     "brm2024": 69.9,
+     "brm2025": 75.9
+    }
+   },
+   "policyAndCommitments": {
+    "company": {
+     "brm2022": 89.5,
+     "brm2023": 86.8,
+     "brm2024": 88.0,
+     "brm2025": 94.0
+    },
+    "cohort66": {
+     "brm2022": 72.7,
+     "brm2023": 72.4,
+     "brm2024": 73.4,
+     "brm2025": 75.9
+    },
+    "fullset": {
+     "brm2022": 69.2,
+     "brm2023": 71.6,
+     "brm2024": 72.1,
+     "brm2025": 76.3
+    }
+   },
+   "measurementsAndTargets": {
+    "company": {
+     "brm2022": 60.6,
+     "brm2023": 56.6,
+     "brm2024": 60.2,
+     "brm2025": 75.5
+    },
+    "cohort66": {
+     "brm2022": 43.9,
+     "brm2023": 46.4,
+     "brm2024": 46.7,
+     "brm2025": 49.3
+    },
+    "fullset": {
+     "brm2022": 42.5,
+     "brm2023": 45.6,
+     "brm2024": 46.3,
+     "brm2025": 49.1
+    }
+   },
+   "implementationAndResults": {
+    "company": {
+     "brm2022": 54.2,
+     "brm2023": 54.0,
+     "brm2024": 58.1,
+     "brm2025": 67.1
+    },
+    "cohort66": {
+     "brm2022": 40.9,
+     "brm2023": 42.6,
+     "brm2024": 43.0,
+     "brm2025": 44.2
+    },
+    "fullset": {
+     "brm2022": 40.8,
+     "brm2023": 42.5,
+     "brm2024": 42.7,
+     "brm2025": 44.1
+    }
+   },
+   "communicate": {
+    "company": {
+     "brm2022": 50.2,
+     "brm2023": 57.9,
+     "brm2024": 58.6,
+     "brm2025": 62.4
+    },
+    "cohort66": {
+     "brm2022": 35.9,
+     "brm2023": 37.6,
+     "brm2024": 37.3,
+     "brm2025": 39.0
+    },
+    "fullset": {
+     "brm2022": 31.7,
+     "brm2023": 35.7,
+     "brm2024": 34.3,
+     "brm2025": 38.4
+    }
+   },
+   "collaborate": {
+    "company": {
+     "brm2022": 83.2,
+     "brm2023": 82.4,
+     "brm2024": 85.4,
+     "brm2025": 90.7
+    },
+    "cohort66": {
+     "brm2022": 53.8,
+     "brm2023": 56.3,
+     "brm2024": 57.1,
+     "brm2025": 58.6
+    },
+    "fullset": {
+     "brm2022": 50.1,
+     "brm2023": 53.4,
+     "brm2024": 53.3,
+     "brm2025": 56.8
+    }
+   }
+  }
+ },
+ "criticality": {
+  "levels": [
+   "critical",
+   "1",
+   "2",
+   "3"
+  ],
+  "level_labels": {
+   "critical": "Critical",
+   "1": "Level 1",
+   "2": "Level 2",
+   "3": "Level 3"
+  },
+  "n_questions": {
+   "critical": 38,
+   "1": 64,
+   "2": 97,
+   "3": 87
+  },
+  "company": {
+   "critical": {
+    "brm2022": {
+     "n": 38,
+     "open": 2,
+     "solved": 36,
+     "avg_qscore": 89.5
+    },
+    "brm2023": {
+     "n": 38,
+     "open": 7,
+     "solved": 31,
+     "avg_qscore": 79.6
+    },
+    "brm2024": {
+     "n": 38,
+     "open": 7,
+     "solved": 31,
+     "avg_qscore": 78.9
+    },
+    "brm2025": {
+     "n": 38,
+     "open": 3,
+     "solved": 35,
+     "avg_qscore": 90.1
+    }
+   },
+   "1": {
+    "brm2022": {
+     "n": 63,
+     "open": 18,
+     "solved": 45,
+     "avg_qscore": 67.7
+    },
+    "brm2023": {
+     "n": 64,
+     "open": 24,
+     "solved": 40,
+     "avg_qscore": 62.2
+    },
+    "brm2024": {
+     "n": 64,
+     "open": 21,
+     "solved": 43,
+     "avg_qscore": 66.3
+    },
+    "brm2025": {
+     "n": 64,
+     "open": 17,
+     "solved": 47,
+     "avg_qscore": 71.9
+    }
+   },
+   "2": {
+    "brm2022": {
+     "n": 97,
+     "open": 40,
+     "solved": 57,
+     "avg_qscore": 56.2
+    },
+    "brm2023": {
+     "n": 97,
+     "open": 39,
+     "solved": 58,
+     "avg_qscore": 56.7
+    },
+    "brm2024": {
+     "n": 97,
+     "open": 31,
+     "solved": 66,
+     "avg_qscore": 65.0
+    },
+    "brm2025": {
+     "n": 97,
+     "open": 21,
+     "solved": 76,
+     "avg_qscore": 75.6
+    }
+   },
+   "3": {
+    "brm2022": {
+     "n": 87,
+     "open": 34,
+     "solved": 53,
+     "avg_qscore": 59.1
+    },
+    "brm2023": {
+     "n": 87,
+     "open": 29,
+     "solved": 58,
+     "avg_qscore": 63.6
+    },
+    "brm2024": {
+     "n": 87,
+     "open": 29,
+     "solved": 58,
+     "avg_qscore": 63.3
+    },
+    "brm2025": {
+     "n": 87,
+     "open": 23,
+     "solved": 64,
+     "avg_qscore": 72.2
+    }
+   }
+  },
+  "cohort66_avg": {
+   "critical": {
+    "brm2022": {
+     "avg_open": 7.7,
+     "avg_qscore": 75.7
+    },
+    "brm2023": {
+     "avg_open": 7.9,
+     "avg_qscore": 75.9
+    },
+    "brm2024": {
+     "avg_open": 7.6,
+     "avg_qscore": 76.9
+    },
+    "brm2025": {
+     "avg_open": 6.5,
+     "avg_qscore": 79.0
+    }
+   },
+   "1": {
+    "brm2022": {
+     "avg_open": 28.3,
+     "avg_qscore": 50.7
+    },
+    "brm2023": {
+     "avg_open": 28.0,
+     "avg_qscore": 52.8
+    },
+    "brm2024": {
+     "avg_open": 27.5,
+     "avg_qscore": 53.5
+    },
+    "brm2025": {
+     "avg_open": 26.5,
+     "avg_qscore": 55.0
+    }
+   },
+   "2": {
+    "brm2022": {
+     "avg_open": 47.5,
+     "avg_qscore": 46.9
+    },
+    "brm2023": {
+     "avg_open": 47.3,
+     "avg_qscore": 47.9
+    },
+    "brm2024": {
+     "avg_open": 46.7,
+     "avg_qscore": 48.5
+    },
+    "brm2025": {
+     "avg_open": 44.6,
+     "avg_qscore": 50.3
+    }
+   },
+   "3": {
+    "brm2022": {
+     "avg_open": 50.8,
+     "avg_qscore": 38.4
+    },
+    "brm2023": {
+     "avg_open": 49.9,
+     "avg_qscore": 40.1
+    },
+    "brm2024": {
+     "avg_open": 49.5,
+     "avg_qscore": 40.9
+    },
+    "brm2025": {
+     "avg_open": 47.7,
+     "avg_qscore": 42.7
+    }
+   }
+  },
+  "fullset_avg": {
+   "critical": {
+    "brm2022": {
+     "avg_open": 9.6,
+     "avg_qscore": 70.5
+    },
+    "brm2023": {
+     "avg_open": 8.6,
+     "avg_qscore": 73.7
+    },
+    "brm2024": {
+     "avg_open": 8.0,
+     "avg_qscore": 75.3
+    },
+    "brm2025": {
+     "avg_open": 6.7,
+     "avg_qscore": 78.6
+    }
+   },
+   "1": {
+    "brm2022": {
+     "avg_open": 29.7,
+     "avg_qscore": 48.3
+    },
+    "brm2023": {
+     "avg_open": 28.6,
+     "avg_qscore": 51.3
+    },
+    "brm2024": {
+     "avg_open": 28.4,
+     "avg_qscore": 52.0
+    },
+    "brm2025": {
+     "avg_open": 26.5,
+     "avg_qscore": 55.0
+    }
+   },
+   "2": {
+    "brm2022": {
+     "avg_open": 48.8,
+     "avg_qscore": 45.4
+    },
+    "brm2023": {
+     "avg_open": 47.1,
+     "avg_qscore": 47.9
+    },
+    "brm2024": {
+     "avg_open": 47.3,
+     "avg_qscore": 47.8
+    },
+    "brm2025": {
+     "avg_open": 45.2,
+     "avg_qscore": 49.9
+    }
+   },
+   "3": {
+    "brm2022": {
+     "avg_open": 50.7,
+     "avg_qscore": 38.3
+    },
+    "brm2023": {
+     "avg_open": 48.8,
+     "avg_qscore": 40.7
+    },
+    "brm2024": {
+     "avg_open": 49.6,
+     "avg_qscore": 40.2
+    },
+    "brm2025": {
+     "avg_open": 48.3,
+     "avg_qscore": 42.1
+    }
+   }
+  }
+ },
+ "roadmap": {
+  "current_global_2025": 73.4,
+  "recoverable_to_50_total": 9.4,
+  "recoverable_to_100_total": 26.6,
+  "by_pillar_to_full": {
+   "environment": 14.24,
+   "governance": 2.51,
+   "social": 9.85
+  },
+  "by_impact_area_to_full": {
+   "climate": 5.3,
+   "workers": 3.93,
+   "waste": 3.92,
+   "water": 3.18,
+   "communities": 2.7,
+   "ethicsAndBehavior": 1.86,
+   "consumers": 1.56,
+   "biodiversity": 1.44,
+   "employees": 1.27,
+   "structureAndManagement": 0.56,
+   "chemicals": 0.39,
+   "generalSocial": 0.38,
+   "generalGovernance": 0.09,
+   "generalEnvironment": 0.0
+  },
+  "top20": [
+   {
+    "question": "EBD02",
+    "criticality": "3",
+    "impactArea": "biodiversity",
+    "dueDilligenceStep": "measurementsAndTargets",
+    "current_qscore_pct": 0.0,
+    "global_pts_if_full": 0.788,
+    "global_pts_if_50": 0.394,
+    "question_text": "Is your company planning to align its nature targets to the Science Based Targets for Nature (SBTN) framework?"
+   },
+   {
+    "question": "EWS02",
+    "criticality": "critical",
+    "impactArea": "waste",
+    "dueDilligenceStep": "measurementsAndTargets",
+    "current_qscore_pct": 25.0,
+    "global_pts_if_full": 0.591,
+    "global_pts_if_50": 0.197,
+    "question_text": "For which of the following types of waste does your company track the disposal methods? (Select all that apply OR None)"
+   },
+   {
+    "question": "EWS03",
+    "criticality": "1",
+    "impactArea": "waste",
+    "dueDilligenceStep": "measurementsAndTargets",
+    "current_qscore_pct": 25.0,
+    "global_pts_if_full": 0.591,
+    "global_pts_if_50": 0.197,
+    "question_text": "For which of the following types of waste has your company formally set and approved targets to reduce waste generation? (Select all that ap"
+   },
+   {
+    "question": "EWS01",
+    "criticality": "critical",
+    "impactArea": "waste",
+    "dueDilligenceStep": "measurementsAndTargets",
+    "current_qscore_pct": 25.0,
+    "global_pts_if_full": 0.591,
+    "global_pts_if_50": 0.197,
+    "question_text": "Which of the following types of waste does your company measure? (Select all that apply OR None)"
+   },
+   {
+    "question": "EWT11",
+    "criticality": "2",
+    "impactArea": "water",
+    "dueDilligenceStep": "implementationAndResults",
+    "current_qscore_pct": 0.0,
+    "global_pts_if_full": 0.563,
+    "global_pts_if_50": 0.281,
+    "question_text": "Tier 4 initiatives: what percentage of your water-intensive fibers or raw materials use is demonstrably lower water impact (e.g., covered by"
+   },
+   {
+    "question": "EWT12",
+    "criticality": "2",
+    "impactArea": "water",
+    "dueDilligenceStep": "implementationAndResults",
+    "current_qscore_pct": 0.0,
+    "global_pts_if_full": 0.563,
+    "global_pts_if_50": 0.281,
+    "question_text": "Tier 4"
+   },
+   {
+    "question": "ECL15",
+    "criticality": "3",
+    "impactArea": "climate",
+    "dueDilligenceStep": "implementationAndResults",
+    "current_qscore_pct": 0.0,
+    "global_pts_if_full": 0.505,
+    "global_pts_if_50": 0.252,
+    "question_text": "What Tier 4 results did your company achieve: what percentage of your company's total fibers and materials use (by weight) is considered pre"
+   },
+   {
+    "question": "ECL11",
+    "criticality": "3",
+    "impactArea": "climate",
+    "dueDilligenceStep": "implementationAndResults",
+    "current_qscore_pct": 0.0,
+    "global_pts_if_full": 0.505,
+    "global_pts_if_50": 0.252,
+    "question_text": "Coal phase-out"
+   },
+   {
+    "question": "ECL12",
+    "criticality": "3",
+    "impactArea": "climate",
+    "dueDilligenceStep": "implementationAndResults",
+    "current_qscore_pct": 0.0,
+    "global_pts_if_full": 0.505,
+    "global_pts_if_50": 0.252,
+    "question_text": "Facilities engagement in GHG emissions measurement and target-setting"
+   },
+   {
+    "question": "ECL13",
+    "criticality": "3",
+    "impactArea": "climate",
+    "dueDilligenceStep": "implementationAndResults",
+    "current_qscore_pct": 0.0,
+    "global_pts_if_full": 0.505,
+    "global_pts_if_50": 0.252,
+    "question_text": "Coal phase-out"
+   },
+   {
+    "question": "ECL09",
+    "criticality": "2",
+    "impactArea": "climate",
+    "dueDilligenceStep": "implementationAndResults",
+    "current_qscore_pct": 0.0,
+    "global_pts_if_full": 0.505,
+    "global_pts_if_50": 0.252,
+    "question_text": "Coal phase-out"
+   },
+   {
+    "question": "SEM12",
+    "criticality": "2",
+    "impactArea": "employees",
+    "dueDilligenceStep": "implementationAndResults",
+    "current_qscore_pct": 25.0,
+    "global_pts_if_full": 0.504,
+    "global_pts_if_50": 0.168,
+    "question_text": "Did your company implement an improvement program or strategy to achieve its targets aimed at reducing any pay ratios and gaps it has identi"
+   },
+   {
+    "question": "GEB02",
+    "criticality": "2",
+    "impactArea": "ethicsAndBehavior",
+    "dueDilligenceStep": "measurementsAndTargets",
+    "current_qscore_pct": 50.0,
+    "global_pts_if_full": 0.465,
+    "global_pts_if_50": 0.0,
+    "question_text": "Does your company have additional traceability systems that enable the tracking of your products through the value chain?"
+   },
+   {
+    "question": "GEB01",
+    "criticality": "1",
+    "impactArea": "ethicsAndBehavior",
+    "dueDilligenceStep": "measurementsAndTargets",
+    "current_qscore_pct": 50.0,
+    "global_pts_if_full": 0.465,
+    "global_pts_if_50": 0.0,
+    "question_text": "For which tiers of the value chain does your company have processes in place to identify the specific facilities and companies involved in t"
+   },
+   {
+    "question": "SWK42",
+    "criticality": "2",
+    "impactArea": "workers",
+    "dueDilligenceStep": "communicate",
+    "current_qscore_pct": 0.0,
+    "global_pts_if_full": 0.448,
+    "global_pts_if_50": 0.224,
+    "question_text": "Did your company report publicly on its Responsible Purchasing Practices (RPP) targets and progress? (Select that apply OR None)"
+   },
+   {
+    "question": "EBD07",
+    "criticality": "3",
+    "impactArea": "biodiversity",
+    "dueDilligenceStep": "implementationAndResults",
+    "current_qscore_pct": 0.0,
+    "global_pts_if_full": 0.438,
+    "global_pts_if_50": 0.219,
+    "question_text": "Did your company's fiber and raw materials sustainability strategy include decoupling economic growth from natural capital depletion?"
+   },
+   {
+    "question": "EWS23",
+    "criticality": "3",
+    "impactArea": "waste",
+    "dueDilligenceStep": "communicate",
+    "current_qscore_pct": 0.0,
+    "global_pts_if_full": 0.438,
+    "global_pts_if_50": 0.219,
+    "question_text": "Did your company report publicly on the percentage of business revenue generated through circular business models?"
+   },
+   {
+    "question": "EWS11",
+    "criticality": "1",
+    "impactArea": "waste",
+    "dueDilligenceStep": "implementationAndResults",
+    "current_qscore_pct": 0.0,
+    "global_pts_if_full": 0.438,
+    "global_pts_if_50": 0.219,
+    "question_text": "What percentage of your company's total consumer packaging weight was single use plastic?"
+   },
+   {
+    "question": "SWK09",
+    "criticality": "2",
+    "impactArea": "workers",
+    "dueDilligenceStep": "measurementsAndTargets",
+    "current_qscore_pct": 0.0,
+    "global_pts_if_full": 0.403,
+    "global_pts_if_50": 0.201,
+    "question_text": "Has your company formally set and approved targets for fair payment terms that include the following topics? (Select all that apply OR None)"
+   },
+   {
+    "question": "SCM02",
+    "criticality": "2",
+    "impactArea": "communities",
+    "dueDilligenceStep": "measurementsAndTargets",
+    "current_qscore_pct": 0.0,
+    "global_pts_if_full": 0.403,
+    "global_pts_if_50": 0.202,
+    "question_text": "Has your company formally set and approved targets to address its impacts on the rights of local communities?"
+   }
+  ],
+  "open_counts_by_crit": {
+   "1": 17,
+   "2": 21,
+   "3": 23,
+   "critical": 3
+  }
+ }
+};
+const CADS = DATA.company.cadences;
+const YR = c => DATA.cadence_labels[c];
+let BENCH = "cohort66";
+let TARGET = "full";
+let hidden = new Set();
+
+const cssvar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = v => (v==null||isNaN(v)) ? "–" : (Math.round(v*10)/10).toFixed(1);
+const signed = v => (v>=0?"+":"") + fmt(v);
+const PILLAR_LABEL = {environment:"Environment",social:"Social",governance:"Governance"};
+const pillarColor = p => cssvar("--"+({environment:"env",social:"soc",governance:"gov"}[p]));
+const IA_LABEL = {generalEnvironment:"General environment",biodiversity:"Biodiversity",climate:"Climate",water:"Water",chemicals:"Chemicals",waste:"Waste",generalSocial:"General social",workers:"Workers",employees:"Employees",consumers:"Consumers",communities:"Communities",generalGovernance:"General governance",structureAndManagement:"Structure & mgmt",ethicsAndBehavior:"Ethics & behaviour"};
+const DDS_LABEL = {riskAssessment:"Risk assessment",policyAndCommitments:"Policy & commitments",measurementsAndTargets:"Measurement & targets",implementationAndResults:"Implementation & results",communicate:"Communicate",collaborate:"Collaborate"};
+const DDS_ORDER = ["riskAssessment","policyAndCommitments","measurementsAndTargets","implementationAndResults","communicate","collaborate"];
+const esc = s => (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- KPI strip ---------- */
+function renderKPIs(){
+  const g=DATA.scores.global, last="brm2025", first="brm2022";
+  const gv=g.company[last], gd=gv-g.company[first], gb=gv-g[BENCH][last];
+  const crit=DATA.criticality.company.critical[last];
+  const critPeer=DATA.criticality[BENCH+"_avg"].critical[last].avg_open;
+  const cards=[];
+  cards.push(kpi("Global score 2025", fmt(gv), "", [
+    `<span class="delta ${gd>=0?'up':'down'}">${signed(gd)} vs 2022</span>`,
+    `<span class="delta ${gb>=0?'up':'down'}">${signed(gb)} vs peers</span>`], ""));
+  for(const p of ["environment","social","governance"]){
+    const s=DATA.scores.pillars[p], v=s.company[last], d=v-s.company[first];
+    cards.push(kpi(PILLAR_LABEL[p], fmt(v), "", [
+      `<span class="delta ${d>=0?'up':'down'}">${signed(d)} since 2022</span>`,
+      `<span class="mono" style="color:var(--muted)">peer ${fmt(s[BENCH][last])}</span>`], p));
+  }
+  cards.push(kpi("Critical open", crit.open, `<small>/ ${crit.n}</small>`, [
+    `<span class="mono" style="color:var(--muted)">peer avg ${fmt(critPeer)}</span>`], ""));
+  if(DATA.rank && DATA.rank[last]){const rk=DATA.rank[last];
+    cards.splice(1,0,kpi("Industry rank "+YR(last), "#"+rk.rank, `<small> of ${rk.n_companies}</small>`,
+      [`<span class="delta up">top ${(100-rk.percentile).toFixed(1)}%</span>`], ""));}
+  const rec = TARGET==="full"?DATA.roadmap.recoverable_to_100_total:DATA.roadmap.recoverable_to_50_total;
+  cards.push(kpi("Recoverable points", "+"+fmt(rec), "", [
+    `<span class="mono" style="color:var(--muted)">to ${TARGET==="full"?"100%":"50%"} on all questions</span>`], ""));
+  document.getElementById("kpis").innerHTML=cards.join("");
+}
+function kpi(lab,val,suffix,subs,cls){
+  return `<div class="kpi ${cls}"><div class="rail"></div><div class="lab">${lab}</div>
+    <div class="val">${val}${suffix}</div><div class="sub">${subs.join("")}</div></div>`;
+}
+
+/* ---------- generic scales ---------- */
+function xFor(i,x0,w){return x0 + (CADS.length===1?w/2:i*(w/(CADS.length-1)));}
+
+/* ---------- trajectory line chart ---------- */
+function renderTraj(){
+  const W=720,H=310,pad={l:38,r:16,t:14,b:30},w=W-pad.l-pad.r,h=H-pad.t-pad.b;
+  const yy=v=>pad.t+h-(v/100)*h;
+  const series=[
+    {key:"global",name:"Global",color:cssvar("--accent"),width:3,data:DATA.scores.global.company},
+    {key:"environment",name:"Environment",color:pillarColor("environment"),width:1.8,data:DATA.scores.pillars.environment.company},
+    {key:"social",name:"Social",color:pillarColor("social"),width:1.8,data:DATA.scores.pillars.social.company},
+    {key:"governance",name:"Governance",color:pillarColor("governance"),width:1.8,data:DATA.scores.pillars.governance.company},
+    {key:"bench",name:"Global · benchmark",color:cssvar("--bench"),width:1.8,dash:"5 4",data:DATA.scores.global[BENCH]},
+  ];
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Score trajectory">`;
+  for(let g=0;g<=100;g+=25){s+=`<line x1="${pad.l}" y1="${yy(g)}" x2="${W-pad.r}" y2="${yy(g)}" stroke="${cssvar('--grid')}" stroke-width="1"/>`;
+    s+=`<text class="axis" x="${pad.l-8}" y="${yy(g)+4}" text-anchor="end">${g}</text>`;}
+  CADS.forEach((c,i)=>{s+=`<text class="axis" x="${xFor(i,pad.l,w)}" y="${H-9}" text-anchor="middle">${YR(c)}</text>`;});
+  for(const ser of series){
+    if(hidden.has(ser.key))continue;
+    const pts=CADS.map((c,i)=>[xFor(i,pad.l,w),yy(ser.data[c])]);
+    const d=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+    s+=`<path d="${d}" fill="none" stroke="${ser.color}" stroke-width="${ser.width}" ${ser.dash?`stroke-dasharray="${ser.dash}"`:""} stroke-linejoin="round" stroke-linecap="round"/>`;
+    pts.forEach((p,i)=>{s+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${ser.key==='global'?3.6:2.6}" fill="${ser.color}"><title>${ser.name} ${YR(CADS[i])}: ${fmt(ser.data[CADS[i]])}</title></circle>`;});
+    const lp=pts[pts.length-1];
+    if(ser.key!=="bench")s+=`<text class="val-label" x="${lp[0]+6}" y="${lp[1]+4}" fill="${ser.color}">${fmt(ser.data.brm2025)}</text>`;
+  }
+  s+=`</svg>`;
+  document.getElementById("traj").innerHTML=s;
+  // legend
+  const leg=[{key:"global",name:"Global",dot:true},{key:"environment",name:"Environment",dot:true},
+    {key:"social",name:"Social",dot:true},{key:"governance",name:"Governance",dot:true},
+    {key:"bench",name:"Benchmark",dot:false}];
+  document.getElementById("traj-legend").innerHTML=leg.map(l=>{
+    const col=l.key==="bench"?cssvar("--bench"):(l.key==="global"?cssvar("--accent"):pillarColor(l.key));
+    return `<span class="lg" role="button" tabindex="0" data-k="${l.key}" aria-pressed="${!hidden.has(l.key)}">
+      <span class="sw ${l.dot?'dot':''}" style="background:${col}"></span>${l.name}</span>`;}).join("");
+}
+
+/* ---------- pillar mini cards ---------- */
+function renderPillars(){
+  const box=document.getElementById("pillars");box.innerHTML="";
+  for(const p of ["environment","social","governance"]){
+    const s=DATA.scores.pillars[p],col=pillarColor(p);
+    const cur=s.company.brm2025,bm=s[BENCH].brm2025,d=cur-s.company.brm2022;
+    const W=220,H=88,bw=30,gap=14,x0=6,base=H-18,mx=Math.max(100,...CADS.map(c=>s.company[c]));
+    let g=`<svg viewBox="0 0 ${W} ${H}">`;
+    CADS.forEach((c,i)=>{const v=s.company[c],bh=(v/100)*(base-8),x=x0+i*(bw+gap);
+      g+=`<rect x="${x}" y="${base-bh}" width="${bw}" height="${bh}" rx="3" fill="${col}" opacity="${c==='brm2025'?1:.4}"><title>${YR(c)}: ${fmt(v)}</title></rect>`;
+      g+=`<text class="axis" x="${x+bw/2}" y="${H-4}" text-anchor="middle" style="font-size:9px">${YR(c).slice(2)}</text>`;});
+    const bmY=base-(bm/100)*(base-8);
+    g+=`<line x1="${x0-2}" y1="${bmY}" x2="${x0+4*(bw+gap)-gap+2}" y2="${bmY}" stroke="${cssvar('--bench')}" stroke-width="1.5" stroke-dasharray="3 3"><title>Benchmark ${fmt(bm)}</title></line>`;
+    g+=`</svg>`;
+    box.insertAdjacentHTML("beforeend",`<div class="mcard">
+      <div class="h"><span class="nm" style="color:${col}">${PILLAR_LABEL[p]}</span>
+      <span class="cur">${fmt(cur)}</span></div>
+      <div class="bm">Δ ${signed(d)} since 2022 · benchmark ${fmt(bm)} <span class="delta ${cur-bm>=0?'up':'down'}" style="font-size:10.5px">${signed(cur-bm)}</span></div>
+      ${g}</div>`);
+  }
+}
+
+/* ---------- horizontal bars (impact + dds share) ---------- */
+function hbar(label,val,bench,delta,color,extra){
+  const W=100; // percent basis rendered via flex
+  const pct=Math.max(0,Math.min(100,val));
+  const bpct=Math.max(0,Math.min(100,bench));
+  const arrow = delta==null?"":(delta>0.5?"▲":delta<-0.5?"▼":"—");
+  const acol = delta>0.5?"var(--good)":delta<-0.5?"var(--crit)":"var(--muted)";
+  return `<div class="hb-row">
+    <div class="hb-lab">${label}${extra||""}</div>
+    <div class="hb-track">
+      <span class="hb-fill growbar" style="width:${pct}%;background:${color}"></span>
+      <span class="hb-bench" style="left:${bpct}%" title="Benchmark ${fmt(bench)}"></span>
+    </div>
+    <div class="hb-val mono">${fmt(val)}</div>
+    <div class="hb-delta mono" style="color:${acol}">${arrow} ${delta==null?"":signed(delta)}</div>
+  </div>`;
+}
+const HB_CSS=`<style>
+.hb-row{display:grid;grid-template-columns:150px 1fr 42px 58px;align-items:center;gap:10px;margin:7px 0}
+.hb-lab{font-size:12.5px;text-align:right;color:var(--ink)}
+.hb-track{position:relative;height:15px;background:var(--grid);border-radius:4px}
+.hb-fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.hb-bench{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--bench);transform:translateX(-1px)}
+.hb-bench::after{content:"";position:absolute;top:-3px;left:-3px;width:8px;height:8px;background:var(--bench);transform:rotate(45deg)}
+.hb-val{text-align:right;font-weight:600;font-size:12.5px}
+.hb-delta{font-size:11px;text-align:right}
+@media(max-width:520px){.hb-row{grid-template-columns:110px 1fr 38px 46px}}
+</style>`;
+
+function renderImpact(){
+  const areas=Object.entries(DATA.scores.impact_areas);
+  const order={environment:0,social:1,governance:2};
+  areas.sort((a,b)=> (order[a[1].pillar]-order[b[1].pillar]) || (b[1].company.brm2025-a[1].company.brm2025));
+  let cur="";let html=HB_CSS;
+  for(const [k,v] of areas){
+    if(v.pillar!==cur){cur=v.pillar;html+=`<div class="ia-head" style="color:${pillarColor(cur)}">${PILLAR_LABEL[cur]}</div>`;}
+    const val=v.company.brm2025, d=val-v.company.brm2022, gap=(val===0)?`<span class="gap-tag">not started</span>`:"";
+    html+=hbar(IA_LABEL[k]||k,val,v[BENCH].brm2025,d,pillarColor(v.pillar),gap);
+  }
+  html+=`<style>.ia-head{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;margin:14px 0 4px;font-weight:600}.ia-head:first-of-type{margin-top:0}</style>`;
+  document.getElementById("impact").innerHTML=html;
+}
+function renderDDS(){
+  let html=HB_CSS;
+  for(const k of DDS_ORDER){
+    const v=DATA.scores.dds[k],val=v.company.brm2025,d=val-v.company.brm2022;
+    html+=hbar(DDS_LABEL[k],val,v[BENCH].brm2025,d,cssvar("--accent"));
+  }
+  document.getElementById("dds").innerHTML=html;
+}
+
+/* ---------- criticality ---------- */
+function renderCrit(){
+  const box=document.getElementById("crit");box.innerHTML="";
+  const chipCls={critical:"critical","1":"l1","2":"l2","3":"l3"};
+  for(const lvl of DATA.criticality.levels){
+    const c=DATA.criticality.company[lvl].brm2025;
+    const peer=DATA.criticality[BENCH+"_avg"][lvl].brm2025.avg_open;
+    const solvedPct=c.n?100*c.solved/c.n:0, openPct=100-solvedPct;
+    const openTrend=CADS.map(cd=>DATA.criticality.company[lvl][cd].open);
+    box.insertAdjacentHTML("beforeend",`<div class="ccard">
+      <div class="top"><span class="chip ${chipCls[lvl]}">${DATA.criticality.level_labels[lvl]}</span>
+        <span class="mono" style="font-size:11px;color:var(--muted)">${c.n} Qs</span></div>
+      <div class="open" style="color:var(--crit)">${c.open}<small> open</small></div>
+      <div class="stack" title="${c.solved} solved · ${c.open} open">
+        <span class="s-solved" style="width:${solvedPct}%"></span><span class="s-open" style="width:${openPct}%"></span></div>
+      <div class="foot"><span style="color:var(--good)">${c.solved} solved</span><span>avg ${fmt(c.avg_qscore)}%</span></div>
+      <div class="peer">peer avg open <b>${fmt(peer)}</b> · you <b style="color:${c.open<=peer?'var(--good)':'var(--crit)'}">${c.open}</b>
+        <span class="delta ${c.open<=peer?'up':'down'}" style="font-size:10px">${c.open<=peer?'better':'worse'}</span></div>
+      <div class="mono" style="font-size:10px;color:var(--muted);margin-top:8px">open by year&nbsp; ${openTrend.map((o,i)=>`${YR(CADS[i]).slice(2)}·${o}`).join("  ")}</div>
+    </div>`);
+  }
+}
+
+/* ---------- roadmap ---------- */
+function renderRoadmap(){
+  const rows=DATA.roadmap.top20.slice();
+  const field=TARGET==="full"?"global_pts_if_full":"global_pts_if_50";
+  rows.sort((a,b)=>b[field]-a[field]);
+  const max=Math.max(...rows.map(r=>r[field]));
+  const chipCls={critical:"critical","1":"l1","2":"l2","3":"l3"};
+  const critLab={critical:"Critical","1":"Level 1","2":"Level 2","3":"Level 3"};
+  document.querySelector("#rm-table thead").innerHTML=
+    `<tr><th>#</th><th>Question</th><th>Level</th><th>Impact area</th><th>Step</th><th>Now</th><th>Recoverable (global pts)</th></tr>`;
+  document.querySelector("#rm-table tbody").innerHTML=rows.map((r,i)=>`
+    <tr><td class="num" style="color:var(--muted)">${i+1}</td>
+      <td><span class="qid">${r.question}</span><div class="qtxt">${esc(r.question_text)}</div></td>
+      <td><span class="chip ${chipCls[r.criticality]}">${critLab[r.criticality]}</span></td>
+      <td><span class="pill-tag" style="background:color-mix(in srgb,${pillarColor(iaPillar(r.impactArea))} 15%,transparent);color:${pillarColor(iaPillar(r.impactArea))}">${IA_LABEL[r.impactArea]||r.impactArea}</span></td>
+      <td class="mono" style="font-size:11px;color:var(--muted)">${DDS_LABEL[r.dueDilligenceStep]||r.dueDilligenceStep}</td>
+      <td class="num">${fmt(r.current_qscore_pct)}%</td>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <div class="lev"><span class="growbar" style="width:${100*r[field]/max}%"></span></div>
+        <span class="mono" style="font-weight:600">+${r[field].toFixed(2)}</span></div></td>
+    </tr>`).join("");
+  const rec=TARGET==="full"?DATA.roadmap.recoverable_to_100_total:DATA.roadmap.recoverable_to_50_total;
+  const oc=DATA.roadmap.open_counts_by_crit;
+  document.getElementById("rm-summary").innerHTML=`
+    <div class="b"><div class="n">${fmt(DATA.roadmap.current_global_2025)}</div><div class="l">Global now</div></div>
+    <div class="b"><div class="n">+${fmt(rec)}</div><div class="l">Recoverable → ${TARGET==="full"?"100%":"50%"}</div></div>
+    <div class="b"><div class="n">${fmt(DATA.roadmap.current_global_2025+(TARGET==="full"?0:rec))}</div><div class="l">${TARGET==="full"?"Ceiling 100":"If all →50%"}</div></div>
+    <div class="b"><div class="n">${oc.critical}·${oc["1"]}·${oc["2"]}·${oc["3"]}</div><div class="l">Open crit·L1·L2·L3</div></div>`;
+  const bp=DATA.roadmap.by_pillar_to_full;
+  document.getElementById("rm-note").innerHTML=
+    `Recoverable points concentrate in <b style="color:${pillarColor('environment')}">Environment (+${fmt(bp.environment)})</b> — chiefly waste, water and biodiversity — vs Social +${fmt(bp.social)} and Governance +${fmt(bp.governance)}. `+
+    `Showing top ${rows.length} of all open/partial questions; full ranking in <span class="mono">mondetta_roadmap_opportunities_brm2025.csv</span>.`;
+}
+function iaPillar(ia){return (DATA.scores.impact_areas[ia]||{}).pillar||"environment";}
+
+/* ---------- orchestration ---------- */
+function renderAll(){renderKPIs();renderTraj();renderPillars();renderDDS();renderImpact();renderCrit();renderRoadmap();}
+function setMeta(){document.getElementById("co-meta").textContent=
+  `${DATA.company.path} · ${DATA.company.status} · Cascale member · all four cadences`;}
+
+document.getElementById("bench-seg").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;BENCH=b.dataset.b;
+  [...e.currentTarget.children].forEach(x=>x.setAttribute("aria-pressed",x===b));renderAll();});
+document.getElementById("target-seg").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;TARGET=b.dataset.t;
+  [...e.currentTarget.children].forEach(x=>x.setAttribute("aria-pressed",x===b));renderKPIs();renderRoadmap();});
+document.getElementById("traj-legend").addEventListener("click",toggleSeries);
+document.getElementById("traj-legend").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggleSeries(e);}});
+function toggleSeries(e){const el=e.target.closest(".lg");if(!el)return;const k=el.dataset.k;
+  if(hidden.has(k))hidden.delete(k);else hidden.add(k);renderTraj();}
+
+const mq=window.matchMedia("(prefers-color-scheme:dark)");
+mq.addEventListener&&mq.addEventListener("change",renderAll);
+new MutationObserver(renderAll).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+
+setMeta();renderAll();
+</script>

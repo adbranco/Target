@@ -1,0 +1,294 @@
+<title>Target · BRM Review &amp; Roadmap</title>
+<style>
+:root{
+  --bg:#eef1ec; --surface:#ffffff; --surface-2:#f5f8f3; --ink:#14201a; --muted:#5c6a61;
+  --line:#dde4dc; --accent:#0f6e57; --accent-2:#0b5544; --gold:#b5852a; --gold-soft:#b5852a1f;
+  --env:#2f8f5b; --soc:#b5852a; --gov:#3d6ea5; --crit:#bd4b3b; --crit-soft:#bd4b3b14;
+  --good:#2f8f6a; --bench:#93a39c;
+  --shadow:0 1px 2px rgba(20,45,32,.05),0 10px 30px rgba(20,45,32,.07);
+  --serif:Georgia,"Iowan Old Style",Cambria,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0d1310; --surface:#141d18; --surface-2:#101712; --ink:#e8efe8; --muted:#93a498;
+  --line:#22301f; --accent:#43b48f; --accent-2:#6fd0af; --gold:#d3a444; --gold-soft:#d3a4441f;
+  --env:#43b074; --soc:#d3a444; --gov:#6f9fd6; --crit:#dd7160; --crit-soft:#dd71601c;
+  --good:#43b074; --bench:#6f7d76; --shadow:0 1px 2px rgba(0,0,0,.35),0 12px 34px rgba(0,0,0,.32);
+}}
+:root[data-theme="light"]{--bg:#eef1ec;--surface:#ffffff;--surface-2:#f5f8f3;--ink:#14201a;--muted:#5c6a61;--line:#dde4dc;--accent:#0f6e57;--accent-2:#0b5544;--gold:#b5852a;--gold-soft:#b5852a1f;--env:#2f8f5b;--soc:#b5852a;--gov:#3d6ea5;--crit:#bd4b3b;--crit-soft:#bd4b3b14;--good:#2f8f6a;--bench:#93a39c;--shadow:0 1px 2px rgba(20,45,32,.05),0 10px 30px rgba(20,45,32,.07);}
+:root[data-theme="dark"]{--bg:#0d1310;--surface:#141d18;--surface-2:#101712;--ink:#e8efe8;--muted:#93a498;--line:#22301f;--accent:#43b48f;--accent-2:#6fd0af;--gold:#d3a444;--gold-soft:#d3a4441f;--env:#43b074;--soc:#d3a444;--gov:#6f9fd6;--crit:#dd7160;--crit-soft:#dd71601c;--good:#43b074;--bench:#6f7d76;--shadow:0 1px 2px rgba(0,0,0,.35),0 12px 34px rgba(0,0,0,.32);}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+h1,h2,h3{text-wrap:balance}
+
+.hero{padding:52px 0 30px;border-bottom:1px solid var(--line)}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.015em;margin:12px 0 0}
+.hero .thesis{font-family:var(--serif);font-style:italic;font-size:clamp(16px,2.4vw,20px);color:var(--muted);max-width:62ch;margin:14px 0 0}
+.statline{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:13px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden;min-width:132px}
+.stat .k{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stat .v{font-family:var(--mono);font-size:26px;font-weight:600;letter-spacing:-.02em;margin-top:3px}
+.stat .v small{font-size:13px;color:var(--muted);font-weight:500}
+.stat.lead{background:linear-gradient(140deg,var(--accent),var(--accent-2));border:0;color:#fff}
+:root[data-theme="dark"] .stat.lead{color:#07120e}
+.stat.lead .k,.stat.lead .v small{color:rgba(255,255,255,.82)}
+:root[data-theme="dark"] .stat.lead .k,:root[data-theme="dark"] .stat.lead .v small{color:rgba(10,25,18,.72)}
+.stat .rail{position:absolute;left:0;top:0;bottom:0;width:3px}
+.stat.env .rail{background:var(--env)}.stat.soc .rail{background:var(--soc)}.stat.gov .rail{background:var(--gov)}
+.chip-good{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--good);background:color-mix(in srgb,var(--good) 13%,transparent);padding:1px 7px;border-radius:20px;margin-top:4px}
+
+section{padding:42px 0}
+.sec-h{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-h h2{font-family:var(--serif);font-size:clamp(21px,3vw,28px);font-weight:700;letter-spacing:-.01em;margin:0}
+.sec-sub{color:var(--muted);font-size:14px;max-width:66ch;margin:0 0 22px}
+
+.climb-wrap{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px 18px 12px;box-shadow:var(--shadow);overflow-x:auto}
+.climb-note{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center;margin:4px 0 0}
+
+.wins{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:720px){.wins{grid-template-columns:1fr}}
+.win{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--good);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+.win .n{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--good)}
+.win .t{font-weight:600;font-size:14px;margin-top:2px}
+.win p{margin:5px 0 0;font-size:13px;color:var(--muted)}
+
+.flag{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow);margin-bottom:16px}
+.flag h3{font-family:var(--serif);font-size:19px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.flag .fnum{font-family:var(--mono);font-size:12px;font-weight:700;background:var(--crit-soft);color:var(--crit);width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:0 0 24px}
+.flag p{font-size:14px;color:var(--muted);margin:8px 0 0;max-width:70ch}
+.flag p b{color:var(--ink)}
+.tbl{overflow-x:auto;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:0 10px 7px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.qid{font-family:var(--mono);font-weight:600;font-size:12px}
+.was{color:var(--muted)} .now{color:var(--crit);font-weight:700} .ind{color:var(--muted)}
+
+.y1{display:flex;flex-direction:column;gap:12px}
+.grp{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+.grp .gh{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.grp .letter{font-family:var(--mono);font-weight:700;font-size:12px;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--accent);color:#fff;flex:0 0 26px}
+:root[data-theme="dark"] .grp .letter{color:#08120e}
+.grp h3{margin:0;font-size:15.5px;font-weight:650}
+.grp .cnt{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:auto}
+.grp p{margin:8px 0 0;font-size:13.5px;color:var(--muted);max-width:74ch}
+.qs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.q{font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+.q.hot{background:var(--crit-soft);border-color:color-mix(in srgb,var(--crit) 30%,transparent);color:var(--crit);font-weight:600}
+
+.hz{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:760px){.hz{grid-template-columns:1fr}}
+.hzc{border:1px solid var(--line);border-radius:15px;padding:16px;background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.hzc .yr{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.hzc h3{font-family:var(--serif);font-size:18px;margin:0;font-weight:700}
+.hzc p{margin:0;font-size:13px;color:var(--muted)}
+.hzc .foot{margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted);border-top:1px dashed var(--line)}
+.hzc.fade{opacity:.9}
+
+.collective{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--surface)),var(--surface));border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow)}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:680px){.cgrid{grid-template-columns:1fr}}
+.cc{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:15px}
+.cc h4{margin:0 0 9px;font-size:14px;display:flex;align-items:center;gap:8px}
+.cc .a,.cc .b{font-size:13px;margin:5px 0;padding-left:20px;position:relative}
+.cc .a::before{content:"▸";position:absolute;left:2px;color:var(--good)}
+.cc .b::before{content:"↗";position:absolute;left:2px;color:var(--accent)}
+.cc .b{color:var(--muted)}
+.badge{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:var(--gold-soft);color:var(--gold)}
+.dot{display:inline-flex;align-items:center;gap:5px}
+.dot::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pc,var(--muted))}
+.pe{--pc:var(--env)}.ps{--pc:var(--soc)}
+
+.hook{margin:8px 0 56px;background:var(--ink);color:var(--bg);border-radius:18px;padding:30px 28px;text-align:center}
+:root[data-theme="dark"] .hook{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.hook h2{font-family:var(--serif);font-size:clamp(20px,3vw,26px);margin:0 0 8px;color:inherit}
+.hook p{margin:0 auto;max-width:58ch;opacity:.85;font-size:14.5px}
+.hook .next{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-family:var(--mono);font-size:12px;letter-spacing:.04em;font-weight:600;background:color-mix(in srgb,var(--accent) 34%,transparent);color:#eafff6;border:1px solid color-mix(in srgb,var(--accent) 65%,transparent);padding:7px 14px;border-radius:999px}
+:root[data-theme="dark"] .hook .next{color:var(--accent-2);background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.foot-note{text-align:center;color:var(--muted);font-size:11.5px;margin:0 0 40px;font-family:var(--mono)}
+.reveal{opacity:0;transform:translateY(14px)}
+.reveal.in{opacity:1;transform:none;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+@media (prefers-reduced-motion:reduce){.reveal,.reveal.in{opacity:1;transform:none;transition:none}}
+svg{display:block}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+</style>
+
+<div class="wrap">
+  <header class="hero reveal">
+    <span class="eyebrow">Cascale · Brand &amp; Retail Module · 2022–2025 review</span>
+    <h1>Target is second in the peer group. The job now is holding it.</h1>
+    <p class="thesis">Four years of steady building put Target ahead of the industry in every impact area. What is left is smaller, harder, and easier to lose than to win.</p>
+    <div class="statline">
+      <div class="stat lead"><div class="k">Global score · 2025</div><div class="v">73.4<small> / 100</small></div><span class="chip-good" style="color:#fff;background:rgba(255,255,255,.18)">+24.6 vs industry</span></div>
+      <div class="stat"><div class="k">Rank · 66-company panel</div><div class="v">2<small>nd</small></div><span class="chip-good">from 10th in 2022</span></div>
+      <div class="stat env"><div class="rail"></div><div class="k">Environment</div><div class="v">71.5</div></div>
+      <div class="stat soc"><div class="rail"></div><div class="k">Social</div><div class="v">71.8</div></div>
+      <div class="stat gov"><div class="rail"></div><div class="k">Governance</div><div class="v">83.4</div></div>
+    </div>
+  </header>
+
+  <section class="reveal">
+    <div class="sec-h"><span class="eyebrow">Four years</span><h2>Target against the industry</h2></div>
+    <p class="sec-sub">The solid lines are what happened. The dotted line is where the roadmap leads if the open questions are worked through. The industry average has moved 5 points in four years; Target has moved 12.</p>
+    <div class="climb-wrap"><svg id="climb" viewBox="0 0 940 330" role="img" aria-label="Target score against industry average, 2022 to 2025, with roadmap projection"></svg>
+      <p class="climb-note">Projection assumes open questions reach the half-point threshold. Directional only.</p></div>
+  </section>
+
+  <section class="reveal">
+    <div class="sec-h"><span class="eyebrow">What is working</span><h2>Worth saying out loud</h2></div>
+    <p class="sec-sub">These are not close calls. They are the areas where Target is clearly ahead of the industry, and several are the areas most companies avoid.</p>
+    <div class="wins" id="wins"></div>
+  </section>
+
+  <section class="reveal">
+    <div class="sec-h"><span class="eyebrow">Worth attention</span><h2>Two things to look at</h2></div>
+    <div class="flag">
+      <h3><span class="fnum">1</span>Points are being lost on work that probably still happens</h3>
+      <p>Eight questions scored full marks in 2022 and score below half today. Four dropped from full marks to zero in 2025 alone. <b>SWK35 is the clearest case: the industry averages 92.2 on it and Target scores zero</b>, on protecting workers when force majeure is invoked. A company at this level almost certainly has this covered.</p>
+      <p>The likely cause is how the question was answered, not a programme that stopped. <b>This is the cheapest improvement available</b> — no new projects, just a reread of the question against what the company does.</p>
+      <div class="tbl"><table id="lost"></table></div>
+    </div>
+    <div class="flag">
+      <h3><span class="fnum">2</span>The scores have never been verified</h3>
+      <p>Target has filed as self-assessed in all four years. So has most of the industry — only 2.5% verified in 2025 — so this is not a criticism. But it carries more weight at this level: <b>198 of 286 questions sit at full marks</b>, 124 of them on measurement and implementation where the industry averages 58%, and the score moved 9.6 points in a single year.</p>
+      <p>None of that indicates a problem. It does mean the results have never been tested against the evidence requirements, and they are now strong enough to be used externally. <b>A verification, or an internal evidence review before the next submission, protects the position.</b> Better to find a gap internally than to have it found later.</p>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="sec-h"><span class="eyebrow">Year 1 · in detail</span><h2>The next twelve months</h2></div>
+    <p class="sec-sub">Nineteen items, and most of them are corrections rather than new work. This is the year to recover what was lost, close what is outstanding, and confirm the evidence holds.</p>
+    <div class="y1" id="y1"></div>
+  </section>
+
+  <section class="reveal">
+    <div class="sec-h"><span class="eyebrow">Beyond year 1</span><h2>The three-to-five year window</h2></div>
+    <p class="sec-sub">Direction, not detail. Implementation work takes several years — a programme started now shows results two or three assessments later. We sharpen this together after each submission.</p>
+    <div class="hz" id="hz"></div>
+  </section>
+
+  <section class="reveal">
+    <div class="sec-h"><span class="eyebrow">Shared work</span><h2>Deep tier and purchasing practices</h2></div>
+    <p class="sec-sub">Eleven of the open questions are the hardest in the assessment. Industry scores are near zero on several. Target can act alone on part of it; the rest moves faster as shared work.</p>
+    <div class="collective">
+      <div class="cgrid">
+        <div class="cc">
+          <h4><span class="dot pe"></span>Deep-tier climate <span class="badge">Tier 2/3/4</span></h4>
+          <p class="a">On your own: supplier selection criteria, your own investment decisions, limits on air freight.</p>
+          <p class="b">With Cascale: facility engagement, coal phase-out and raw material results through the collective programme.</p>
+        </div>
+        <div class="cc">
+          <h4><span class="dot ps"></span>Purchasing practices <span class="badge">RPP</span></h4>
+          <p class="a">On your own: payment terms, forecasting and planning, responsible exit.</p>
+          <p class="b">With Cascale: the shared standards and audit work that no single brand fixes alone.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hook reveal">
+    <h2>We update this every year</h2>
+    <p>Each assessment refreshes the position, the peer comparison and the next year's focus. Work through Year 1 and the next roadmap will be waiting, built on what changed.</p>
+    <span class="next">◷ Next review · after the BRM 2026 submission</span>
+  </div>
+  <p class="foot-note">Cascale · Brand &amp; Retail Module · prepared for Target Corporation · Worldly weighting · a question is open when it earns less than half its points.</p>
+</div>
+
+<script>
+const HIST=[{y:"2022",t:61.4,i:43.5},{y:"2023",t:60.6,i:46.1},{y:"2024",t:63.8,i:46.3},{y:"2025",t:73.4,i:48.8}];
+const PROJ=[{y:"Year 1",t:75.8},{y:"Yr 2–3",t:79.3},{y:"Yr 3–5",t:80.5}];
+const WINS=[
+ {n:"14 / 14",t:"Impact areas above the industry",p:"Largest margins: structure and management +46.6, biodiversity +41.1, water +34.3, employees +33.8."},
+ {n:"231 / 286",t:"Questions above the industry average",p:"198 of them at full marks."},
+ {n:"+35.0",t:"Biodiversity since 2022",p:"Along with consumers +28.4, workers +20.8, waste +19.2 and water +18.8 — the areas most companies leave alone."},
+ {n:"90.7",t:"Collaboration score",p:"Against an industry average of 58.6. Target takes part in shared work rather than acting alone."},
+ {n:"3",t:"Critical questions open",p:"The peer average is 6.5. Risk assessment sits at 94.6 and policy at 94.0."},
+ {n:"46",t:"Questions improved in 2025",p:"Several from zero to full marks: water targets, supplier labour programmes, due-diligence mechanisms."},
+];
+const LOST=[
+ {q:"SWK35",t:"Worker protection when force majeure is invoked",w:100,n:0,i:92.2},
+ {q:"ECH18",t:"Chemical management programme",w:100,n:0,i:45.5},
+ {q:"SEM17",t:"CEO-to-median pay ratio published",w:100,n:0,i:25.3},
+ {q:"SG22",t:"Social aspects inside environmental policies",w:100,n:0,i:26.6},
+ {q:"SCM10",t:"Community contribution initiatives",w:100,n:25,i:59.2},
+ {q:"SWK29",t:"Worker programme (since 2022)",w:100,n:0,i:27.3},
+];
+const Y1=[
+ {l:"A",h:"Recheck the eleven questions that used to score full marks",c:"11 items",
+  p:"Reread each against what the company does today, then correct the answer or attach the evidence. Highest return for the least work in the whole plan.",
+  qs:["SWK35","ECH18","SEM17","SG22","EBD07","EWT16","SCM13","SCM10","SWK29","GEB08","GEB12"],hot:["SWK35","GEB08"]},
+ {l:"B",h:"Close the three open critical questions",c:"3 items",
+  p:"EWS01 and EWS02 — measure every waste type and track how each is disposed of; both sit at a quarter of the points. GEB08 — widen the grievance mechanism requirement to more business partners.",
+  qs:["EWS01","EWS02","GEB08"],hot:["EWS01","EWS02","GEB08"]},
+ {l:"C",h:"Refresh the foundations",c:"4 items",
+  p:"The base the rest rests on, and the cheapest to correct. SG08 human rights impact assessment sits at zero. SG04 and SG20 cover only part of the value chain. GG09 covers procurement for goods not for resale.",
+  qs:["SG08","SG04","SG20","GG09"],hot:["SG08"]},
+ {l:"D",h:"Report what is already done",c:"5 items",
+  p:"Five reporting questions score low while the work behind them is in place — waste targets and circular revenue, value chain disclosure, and employee pay gaps.",
+  qs:["EWS21","EWS23","GEB15","GEB16","SEM16"],hot:[]},
+ {l:"E",h:"Decide on verification",c:"1 decision",
+  p:"Either book a verification, or run the internal evidence review before the next submission. Start with the questions furthest ahead of the industry, since those carry the most weight if they are ever questioned.",
+  qs:[],hot:[]},
+];
+const HZ=[
+ {yr:"Years 2–3",h:"Turn programmes into results",d:"Twenty-four questions sit in implementation and results — mostly workers, consumers and communities. The policies and targets exist; these questions ask what happened. Results accumulate over two or three cycles.",f:"24 items",t:"→ 79.3"},
+ {yr:"Years 3–5",h:"Depth and public reporting",d:"Reporting is the weakest step at 62.4. As the programmes above produce results, publish them. The remaining Level 2 and 3 questions in chemicals, climate and communities sit here too.",f:"7 items",t:"→ 80.5"},
+ {yr:"Parallel",h:"The shared work",d:"Deep-tier climate and purchasing practices run alongside everything else, not after it. Act on the parts you control now and bring the rest into the Cascale programmes.",f:"11 items",t:"ongoing"},
+];
+const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function climb(){
+  const W=940,H=330,pad={l:24,r:24,t:44,b:56},w=W-pad.l-pad.r,h=H-pad.t-pad.b;
+  const lo=38,hi=86, yy=v=>pad.t+h-((v-lo)/(hi-lo))*h;
+  const N=HIST.length+PROJ.length, xx=i=>pad.l+i*(w/(N-1));
+  const acc=cv("--accent"),bench=cv("--bench"),ink=cv("--ink"),muted=cv("--muted");
+  const tp=HIST.map((d,i)=>[xx(i),yy(d.t)]), ip=HIST.map((d,i)=>[xx(i),yy(d.i)]);
+  const pp=[tp[tp.length-1]].concat(PROJ.map((d,i)=>[xx(HIST.length+i),yy(d.t)]));
+  const line=p=>p.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join(" ");
+  let s=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="${acc}" stop-opacity="0.20"/><stop offset="1" stop-color="${acc}" stop-opacity="0"/></linearGradient></defs>`;
+  // band between target and industry
+  s+=`<path d="${line(tp)} L ${ip[ip.length-1][0]} ${ip[ip.length-1][1]} ${line(ip.slice().reverse()).replace('M','L')} Z" fill="url(#g)"/>`;
+  s+=`<path d="${line(pp)}" fill="none" stroke="${acc}" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round" opacity=".65"/>`;
+  s+=`<path d="${line(ip)}" fill="none" stroke="${bench}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s+=`<path d="${line(tp)}" fill="none" stroke="${acc}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.3s ease forwards"/>`;
+  HIST.forEach((d,i)=>{
+    s+=`<circle cx="${tp[i][0]}" cy="${tp[i][1]}" r="${i===3?7:5}" fill="${i===3?'var(--surface)':acc}" stroke="${acc}" stroke-width="${i===3?3:2}"/>`;
+    s+=`<text x="${tp[i][0]}" y="${tp[i][1]-16}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="15" font-weight="700" fill="${acc}">${d.t.toFixed(1)}</text>`;
+    s+=`<circle cx="${ip[i][0]}" cy="${ip[i][1]}" r="3.5" fill="${bench}"/>`;
+    s+=`<text x="${ip[i][0]}" y="${ip[i][1]+19}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="${bench}">${d.i.toFixed(1)}</text>`;
+    s+=`<text x="${tp[i][0]}" y="${H-pad.b+24}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="${ink}">${d.y}</text>`;
+  });
+  PROJ.forEach((d,i)=>{const p=pp[i+1];
+    s+=`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--surface)" stroke="${acc}" stroke-width="2" opacity=".8"/>`;
+    s+=`<text x="${p[0]}" y="${p[1]-15}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" fill="${muted}">${d.t.toFixed(1)}</text>`;
+    s+=`<text x="${p[0]}" y="${H-pad.b+24}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="${muted}">${d.y}</text>`;});
+  s+=`<text x="${tp[0][0]}" y="${tp[0][1]-32}" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="${acc}">TARGET</text>`;
+  s+=`<text x="${ip[0][0]}" y="${ip[0][1]+34}" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="${bench}">INDUSTRY AVERAGE</text>`;
+  document.getElementById("climb").innerHTML=s;
+}
+document.getElementById("wins").innerHTML=WINS.map(w=>
+  `<div class="win"><div class="n">${w.n}</div><div class="t">${w.t}</div><p>${w.p}</p></div>`).join("");
+document.getElementById("lost").innerHTML=
+  `<thead><tr><th>Question</th><th>What it covers</th><th style="text-align:right">Was</th><th style="text-align:right">Now</th><th style="text-align:right">Industry</th></tr></thead><tbody>`+
+  LOST.map(r=>`<tr><td class="qid">${r.q}</td><td>${r.t}</td><td class="num was">${r.w}</td><td class="num now">${r.n}</td><td class="num ind">${r.i}</td></tr>`).join("")+`</tbody>`;
+document.getElementById("y1").innerHTML=Y1.map(g=>`<div class="grp">
+  <div class="gh"><span class="letter">${g.l}</span><h3>${g.h}</h3><span class="cnt">${g.c}</span></div>
+  <p>${g.p}</p>${g.qs.length?`<div class="qs">${g.qs.map(q=>`<span class="q${g.hot.includes(q)?" hot":""}">${q}</span>`).join("")}</div>`:""}</div>`).join("");
+document.getElementById("hz").innerHTML=HZ.map(z=>`<div class="hzc${z.yr==="Parallel"?" fade":""}">
+  <span class="yr">${z.yr}</span><h3>${z.h}</h3><p>${z.d}</p>
+  <div class="foot"><span>${z.f}</span><span style="font-weight:600;color:var(--ink)">${z.t}</span></div></div>`).join("");
+
+climb();
+const mq=matchMedia("(prefers-color-scheme:dark)");mq.addEventListener&&mq.addEventListener("change",climb);
+new MutationObserver(climb).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{threshold:.1});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+</script>
+<style>@keyframes draw{to{stroke-dashoffset:0}}</style>
